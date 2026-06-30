@@ -3199,35 +3199,14 @@ def candidate_attack(
     loose: bool = False,
 ) -> List[Tuple[int, str, str, str]]:
     prefixes = [
-        "LE MOT DE PASSE EST ",
         "LE MOT DE PASS EST ",
-        "LE PASS EST ",
-        "LE PASSWORD EST ",
-        "THE PASSWORD IS ",
-        "THE PASS IS ",
-        "BRAVO LE MOT DE PASSE EST ",
-        "VOUS AVEZ TROUVE LE PASS EST ",
-        "BIEN JOUE LE MOT DE PASSE EST ",
-        "OUI LE PASS POUR VALIDER ",
-        "SUPER LE MOT DE PASSE EST ",
-        "GENIALE LE MOT DE PASSE EST ",
-        "COOL LE MOT DE PASSE EST ",
-        "VOILA LE MOT DE PASSE EST ",
-        "MOT DE PASSE ",
-        "PASSWORD ",
+        "LE MOT DE PASSE EST ",
     ]
-    suffixes = list(EMBEDDED_WORDLIST) + [
-        "ARKANE",
-        "TRANSMISSION",
-        "MANCHESTER",
-        "HUFFMAN",
-        "DIFFERENTIEL",
-        "COMMUNICATION",
-    ]
+    suffixes = list(EMBEDDED_WORDLIST)
 
     rows: List[Tuple[int, str, str, str]] = []
     seen = set()
-    min_prefix = 16 if loose else 32
+    min_prefix = 45 if loose else 0
     builders = [("legacy", huffman_codes_legacy)]
     if loose:
         builders.append(("stable", huffman_codes_stable))
@@ -3265,7 +3244,11 @@ def candidate_attack(
                                         f"exact:{kind_suffix}",
                                     )
                                 )
-                            elif common >= min_prefix:
+                            elif (
+                                loose
+                                and common >= min_prefix
+                                and common >= int(min(len(encoded), len(candidate.bits)) * 0.65)
+                            ):
                                 rows.append(
                                     (
                                         common,
@@ -3684,7 +3667,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--candidate-attack",
         action="store_true",
-        help="try additional candidate search",
+        help="try strict candidate-message search",
     )
     parser.add_argument(
         "--prefix-code-attack",
